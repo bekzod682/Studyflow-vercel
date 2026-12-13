@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}NFT-карточки — Админ{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin') }}" class="back">← Панель администратора</a>
+<h1 class="page-title">💎 NFT-карточки</h1>
+
+<div class="card">
+    <h3>Создать новую карточку</h3>
+    <form method="POST" action="{{ url_for('admin_nft') }}" class="form-grid" enctype="multipart/form-data">
+        <label class="field">Название<input type="text" name="name" maxlength="60" required></label>
+        <label class="field">Значок (эмодзи, если нет картинки)<input type="text" name="icon" maxlength="8" placeholder="🐲"></label>
+        <label class="field">Картинка (PNG, JPG, GIF, WEBP до 1,5 МБ)<input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+        <label class="field">Редкость
+            <select name="rarity">{% for r in rarities %}<option>{{ r }}</option>{% endfor %}</select>
+        </label>
+        <label class="field">Цена в маркете (токены)<input type="number" name="price" min="1" max="1000000" required></label>
+        <label class="field">Тираж (сколько копий)<input type="number" name="supply" min="1" max="10000" required></label>
+        <label class="field wide">Описание<textarea name="descr" rows="2" maxlength="200"></textarea></label>
+        <div class="wide"><button type="submit" class="btn">Создать карточку</button></div>
+    </form>
+</div>
+
+<h2>Все карточки ({{ cards|length }})</h2>
+<div class="grid" style="--min:250px">
+{% for c in cards %}
+    <div class="nft r-{{ rarity_cls[c.rarity] }}">
+        <div class="nft-top"><span>{{ c.rarity }}</span><span>{{ c.minted }} / {{ c.supply }}</span></div>
+        {% if c.image %}<img class="nft-img" src="{{ url_for('nft_image', card_id=c.id) }}" alt="">{% else %}<div class="nft-icon">{{ c.icon }}</div>{% endif %}
+        <div class="nft-name">{{ c.name }}</div>
+        <div class="nft-meta">Цена: {{ c.price }} · Осталось: {{ c.supply - c.minted }}</div>
+        <div class="nft-foot">
+            <form method="POST" action="{{ url_for('admin_nft_supply', card_id=c.id) }}" class="row" style="flex-wrap:nowrap">
+                <input type="number" name="extra" min="1" max="10000" placeholder="+ тираж" required style="min-width:0">
+                <button type="submit" class="btn btn-light btn-sm">Добавить</button>
+            </form>
+            {% if c.minted == 0 %}
+            <form method="POST" action="{{ url_for('admin_nft_delete', card_id=c.id) }}" onsubmit="return confirm('Удалить карточку?');">
+                <button type="submit" class="btn btn-danger btn-sm btn-block">Удалить</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="card">Карточек пока нет.</div>
+{% endfor %}
+</div>
+{% endblock %}

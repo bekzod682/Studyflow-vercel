@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StudyFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+<div class="box">
+    <a class="logo" href="{{ url_for('welcome') }}"><span class="mark">✺</span><b>STUDY<br>FLOW</b></a>
+    <h2>Учись, играй и собирай NFT</h2>
+    <p class="lead">Китайский, английский, испанский, итальянский, французский и химия. Проходи уроки как в Duolingo, зарабатывай токены в мини-тестах и торгуй карточками на бирже.</p>
+    <a class="btn dark" href="{{ url_for('register') }}">Создать аккаунт</a>
+    <a class="btn light" href="{{ url_for('login') }}">У меня уже есть аккаунт</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Новости — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">📢 Новости платформы</h1>
+
+{% if user.is_admin %}
+<div class="card" style="border-color:var(--accent)">
+    <h3>✍ Опубликовать новость (панель администратора)</h3>
+    <form method="POST" action="{{ url_for('news') }}" class="stack">
+        <input type="text" name="title" placeholder="Заголовок новости" maxlength="120" required>
+        <textarea name="content" rows="3" placeholder="Текст объявления для всех учеников..." maxlength="2000" required></textarea>
+        <button type="submit" class="btn" style="align-self:flex-start">Опубликовать</button>
+    </form>
+</div>
+{% endif %}
+
+{% for post in posts %}
+<div class="card">
+    <div class="post-meta">
+        <span>Автор: <b>{{ post.author }}</b></span>
+        <span>{{ post.created[:16] }}</span>
+    </div>
+    <h2 style="margin:0 0 8px">
+        {{ post.title }}
+        {% if loop.first %}<span class="badge gold">новое</span>{% endif %}
+    </h2>
+    <p class="post-text">{{ post.content }}</p>
+    {% if user.is_admin %}
+    <form method="POST" action="{{ url_for('delete_news', news_id=post.id) }}" style="margin:10px 0 0" onsubmit="return confirm('Удалить эту новость?');">
+        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+    </form>
+    {% endif %}
+</div>
+{% else %}
+<div class="card muted">Пока новостей нет.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}StudyFlow{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if theme_light %}light{% endif %} ui-{{ ui_style }}" data-bg="{{ theme_css }}" data-anim="{{ 1 if theme_anim else 0 }}" data-accent="{{ theme_accent }}">
+<script>
+    (function () {
+        var b = document.body, d = b.dataset;
+        b.style.background = d.bg;
+        b.style.backgroundAttachment = "fixed";
+        if (d.bg.indexOf("gradient") !== -1) b.style.backgroundColor = b.classList.contains("light") ? "#ffffff" : "#090d16";
+        if (d.anim === "1") { b.style.backgroundSize = "200% 200%"; b.classList.add("bg-anim"); }
+        document.documentElement.style.setProperty("--accent", d.accent);
+    })();
+</script>
+
+{% set ep = request.endpoint %}
+{% set inno = user and ui_style == 'inno' %}
+{% if inno %}
+<header class="mtop">
+    <a href="{{ url_for('languages') }}" class="logo"><span class="logo-mark">✺</span><b>STUDYFLOW</b></a>
+    <div class="row" style="flex-wrap:nowrap">
+        <span class="chip"><i class="coin"></i> {% if infinite %}∞{% else %}{{ user.coins }}{% endif %}</span>
+        <a class="avatar sm" href="{{ url_for('profile') }}">{{ user.avatar }}</a>
+    </div>
+</header>
+
+<div class="shell">
+    <aside class="side">
+        <a href="{{ url_for('languages') }}" class="logo"><span class="logo-mark">✺</span><b>STUDY<br>FLOW</b></a>
+        <a class="me" href="{{ url_for('profile') }}">
+            <span class="avatar">{{ user.avatar }}</span>
+            <span class="me-text"><b>{{ user.full_name or user.username }}</b><small>Мой профиль</small></span>
+            <span class="bell">🔔{% if unread %}<i class="dot">{{ unread }}</i>{% endif %}</span>
+        </a>
+        <div class="label">Учёба</div>
+        <a class="nav-i {{ 'on' if ep in ('languages', 'levels', 'lessons', 'lesson', 'lesson_test') }}" href="{{ url_for('languages') }}"><span class="ic">🚀</span>Курсы</a>
+        <a class="nav-i {{ 'on' if ep == 'leaderboard' }}" href="{{ url_for('leaderboard') }}"><span class="ic">🏆</span>Рейтинг</a>
+        <div class="label">Общение</div>
+        <a class="nav-i {{ 'on' if ep == 'friends' }}" href="{{ url_for('friends') }}"><span class="ic">👥</span>Друзья</a>
+        <a class="nav-i {{ 'on' if ep == 'messages' }}" href="{{ url_for('messages') }}"><span class="ic">💬</span>Личные{% if unread %}<i class="dot">{{ unread }}</i>{% endif %}</a>
+        <a class="nav-i {{ 'on' if ep == 'news' }}" href="{{ url_for('news') }}"><span class="ic">📢</span>Новости</a>
+        <div class="label">Игры и маркет</div>
+        <a class="nav-i {{ 'on' if ep == 'market' }}" href="{{ url_for('market') }}"><span class="ic">🛍</span>Маркет</a>
+        <a class="nav-i {{ 'on' if ep == 'exchange' }}" href="{{ url_for('exchange') }}"><span class="ic">📈</span>Биржа</a>
+        <a class="nav-i {{ 'on' if ep == 'collection' }}" href="{{ url_for('collection') }}"><span class="ic">🗂</span>Коллекция</a>
+        <div class="label">Аккаунт</div>
+        <a class="nav-i {{ 'on' if ep == 'profile' }}" href="{{ url_for('profile') }}"><span class="ic">{{ user.avatar }}</span>Профиль</a>
+        <a class="nav-i {{ 'on' if ep == 'backgrounds' }}" href="{{ url_for('backgrounds') }}"><span class="ic">🎨</span>Фоны</a>
+        {% if user.is_admin %}<a class="nav-i {{ 'on' if ep in ('admin', 'admin_nft') }}" href="{{ url_for('admin') }}"><span class="ic">🛠</span>Админ</a>{% endif %}
+        <a class="nav-i out" href="{{ url_for('logout') }}"><span class="ic">↩</span>Выйти</a>
+    </aside>
+{% else %}
+<header class="topbar">
+    <a href="{{ url_for('welcome') }}" class="brand">✦ StudyFlow</a>
+    {% if user %}
+    <nav class="nav">
+        <a href="{{ url_for('languages') }}" class="{{ 'active' if ep in ('languages', 'levels', 'lessons', 'lesson', 'lesson_test') }}">Курсы</a>
+        <a href="{{ url_for('market') }}" class="{{ 'active' if ep == 'market' }}">Маркет</a>
+        <a href="{{ url_for('exchange') }}" class="{{ 'active' if ep == 'exchange' }}">Биржа</a>
+        <a href="{{ url_for('collection') }}" class="{{ 'active' if ep == 'collection' }}">Коллекция</a>
+        <a href="{{ url_for('leaderboard') }}" class="{{ 'active' if ep == 'leaderboard' }}">Рейтинг</a>
+        <a href="{{ url_for('friends') }}" class="{{ 'active' if ep == 'friends' }}">Друзья</a>
+        <a href="{{ url_for('messages') }}" class="{{ 'active' if ep == 'messages' }}">Чат{% if unread %} <span class="dot">{{ unread }}</span>{% endif %}</a>
+        <a href="{{ url_for('news') }}" class="{{ 'active' if ep == 'news' }}">Новости</a>
+        <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">Профиль</a>
+        <a href="{{ url_for('backgrounds') }}" class="{{ 'active' if ep == 'backgrounds' }}">🎨 Фоны</a>
+        {% if user.is_admin %}<a href="{{ url_for('admin') }}" class="{{ 'active' if ep in ('admin', 'admin_nft') }}">🛠 Админ</a>{% endif %}
+    </nav>
+    <div class="chips">
+        <span class="chip" title="Токены"><i class="coin"></i> {% if infinite %}∞{% else %}{{ user.coins }}{% endif %}</span>
+        <span class="chip" title="Опыт">⭐ {{ user.xp }}</span>
+        <span class="chip" title="Уровень">Ур. {{ player_level }}</span>
+        <a class="chip user" href="{{ url_for('profile') }}">{{ user.avatar }} {{ user.username }}</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Выйти</a>
+    </div>
+    {% else %}
+    <nav class="nav"></nav>
+    <div class="chips">
+        <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Войти</a>
+        <a href="{{ url_for('register') }}" class="btn btn-sm">Регистрация</a>
+    </div>
+    {% endif %}
+</header>
+{% endif %}
+
+<main class="{{ 'main' if inno else 'container' }}">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}<div class="flash-list">{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% if temp_db %}<div class="flash">⚠ База данных не подключена: данные временные и пропадут. Подключите Postgres (см. README).</div>{% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+{% if inno %}
+<aside class="rail">
+        {% block rail %}
+        <div class="balance">
+            <div class="mono">Твой баланс</div>
+            <div class="big">{% if infinite %}∞{% else %}{{ user.coins }}{% endif %}<small>токенов</small></div>
+            <div class="mono dim">{{ user.xp }} XP · уровень {{ player_level }}</div>
+        </div>
+        <div class="rail-card">
+            <div class="rail-title">Мой прогресс</div>
+            <div class="row between small muted"><span>Уровень {{ player_level }}</span><span>до следующего: {{ 100 - user.xp % 100 }} XP</span></div>
+            <progress class="bar" value="{{ user.xp % 100 }}" max="100"></progress>
+            <div class="rail-line"><span>Зачтено уроков</span><b>{{ rail.passed }}</b></div>
+            <div class="rail-line"><span>Токены за урок</span><b>до {{ coins_per * 5 }}</b></div>
+        </div>
+        <div class="rail-card">
+            <div class="rail-title">Рейтинг <a href="{{ url_for('leaderboard') }}" class="muted small">все →</a></div>
+            {% for r in rail.top %}
+            <a class="rank-row" href="{{ url_for('profile', username=r.username) }}">
+                <span class="rk">{{ loop.index }}</span><span class="avatar sm">{{ r.avatar }}</span><b>{{ r.username }}</b><span class="muted">{{ r.xp }} XP</span>
+            </a>
+            {% else %}<div class="muted small">Пока никого нет.</div>{% endfor %}
+        </div>
+        {% endblock %}
+    </aside>
+</div>
+
+<nav class="bottombar">
+    <a href="{{ url_for('languages') }}" class="{{ 'active' if ep in ('languages', 'levels', 'lessons', 'lesson', 'lesson_test') }}"><span>🚀</span>Курсы</a>
+    <a href="{{ url_for('market') }}" class="{{ 'active' if ep in ('market', 'exchange', 'collection') }}"><span>🛍</span>Маркет</a>
+    <a href="{{ url_for('leaderboard') }}" class="{{ 'active' if ep == 'leaderboard' }}"><span>🏆</span>Рейтинг</a>
+    <a href="{{ url_for('messages') }}" class="{{ 'active' if ep == 'messages' }}"><span>💬</span>Чат{% if unread %}<b class="dot">{{ unread }}</b>{% endif %}</a>
+    <a href="{{ url_for('profile') }}" class="{{ 'active' if ep in ('profile', 'backgrounds') }}"><span>{{ user.avatar }}</span>Профиль</a>
+</nav>
+{% endif %}
+</body>
+</html>

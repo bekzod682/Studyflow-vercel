@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>Добро пожаловать — StudyFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+        body { margin: 0; min-height: 100vh; overflow: hidden; background: #eeeef2; color: #0b0b0f; font-family: "Inter", "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        h1 { font-family: "Unbounded", system-ui, sans-serif; font-size: 1.7rem; letter-spacing: -.02em; margin: 0 0 8px; }
+        p { color: #6f6f7b; margin: 0 0 26px; max-width: 360px; }
+        .hold { position: relative; width: 210px; height: 210px; border: 0; background: none; padding: 0; cursor: pointer; touch-action: none; transition: transform .15s; }
+        .hold:active, .hold.on { transform: scale(.96); }
+        .hold svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+        .hold .core { position: absolute; inset: 16px; border-radius: 50%; background: #0b0b0f; color: #fff; display: grid; place-items: center; font-family: "Unbounded", system-ui, sans-serif; font-weight: 800; font-size: 1.15rem; line-height: 1.2; padding: 24px; transition: background .3s, color .3s; }
+        .hold.done .core { background: #c8f542; color: #0b0b0f; }
+        .stage { position: fixed; left: 0; right: 0; bottom: 0; height: 330px; pointer-events: none; overflow: hidden; }
+        .cat { position: absolute; left: 50%; bottom: -330px; width: 440px; height: 300px; margin-left: -200px; transition: bottom .7s cubic-bezier(.2, 1.3, .4, 1); }
+        .show .cat { bottom: 0; }
+        .arm { transform-origin: 232px 206px; transform: scaleX(0); transition: transform .9s .8s cubic-bezier(.2, 1.2, .4, 1); }
+        .show .arm { transform: scaleX(1); }
+        .bubble { position: absolute; top: 70px; left: max(8px, calc(50% - 360px)); width: 170px; background: #fff; border-radius: 18px; padding: 10px 14px; font-weight: 700; font-size: .95rem; opacity: 0; transition: opacity .4s 1.5s; box-shadow: 0 6px 20px rgba(0, 0, 0, .08); }
+        .show .bubble { opacity: 1; }
+        .go { display: none; margin-top: 22px; padding: 15px 30px; background: #0b0b0f; color: #fff; border-radius: 16px; text-decoration: none; font-weight: 800; position: relative; z-index: 5; }
+        .go.on { display: inline-block; animation: pop .4s; } @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+        .skip { margin-top: 14px; font-size: 13px; color: #9a9aa6; text-decoration: none; position: relative; z-index: 5; }
+    </style>
+</head>
+<body>
+    <h1 id="title">Добро пожаловать!</h1>
+    <p id="hint">Аккаунт создан. Зажми кнопку и держи её, пока круг не заполнится.</p>
+    <button class="hold" id="hold" type="button" aria-label="Зажми здесь">
+        <svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="98" fill="none" stroke="#d9d9e0" stroke-width="8"/><circle id="ring" cx="105" cy="105" r="98" fill="none" stroke="#0b0b0f" stroke-width="8" stroke-linecap="round" stroke-dasharray="615.8" stroke-dashoffset="615.8"/></svg>
+        <span class="core" id="core">Зажимай здесь</span>
+    </button>
+    <a class="go" id="go" href="{{ url_for('onboarding_done') }}">Поехали →</a>
+    <a class="skip" href="{{ url_for('onboarding_done') }}">Пропустить</a>
+
+    <div class="stage" id="stage">
+        <div class="bubble" id="bubble">Привет! Держи лапу, будем учиться вместе 🐾</div>
+        <svg class="cat" viewBox="0 0 440 300" aria-hidden="true">
+            <ellipse cx="200" cy="262" rx="110" ry="14" fill="rgba(0,0,0,.08)"/>
+            <path d="M120 300 C110 230 140 190 200 190 C260 190 290 230 280 300 Z" fill="#f4a24a"/>
+            <ellipse cx="200" cy="268" rx="54" ry="40" fill="#fde7c4"/>
+            <g class="arm"><rect x="224" y="196" width="150" height="26" rx="13" fill="#f4a24a"/>
+                <circle cx="378" cy="209" r="24" fill="#fde7c4" stroke="#f4a24a" stroke-width="5"/>
+                <circle cx="372" cy="199" r="4" fill="#f4a24a"/><circle cx="384" cy="199" r="4" fill="#f4a24a"/><circle cx="378" cy="212" r="6" fill="#f4a24a"/></g>
+            <path d="M138 88 L148 38 L186 70 Z" fill="#f4a24a"/><path d="M262 88 L252 38 L214 70 Z" fill="#f4a24a"/>
+            <path d="M150 74 L154 52 L174 70 Z" fill="#f6b6a5"/><path d="M250 74 L246 52 L226 70 Z" fill="#f6b6a5"/>
+            <ellipse cx="200" cy="126" rx="76" ry="66" fill="#f4a24a"/>
+            <ellipse cx="200" cy="146" rx="40" ry="30" fill="#fde7c4"/>
+            <ellipse cx="172" cy="118" rx="11" ry="14" fill="#fff"/><ellipse cx="228" cy="118" rx="11" ry="14" fill="#fff"/>
+            <circle cx="174" cy="121" r="7" fill="#0b0b0f"/><circle cx="226" cy="121" r="7" fill="#0b0b0f"/>
+            <circle cx="177" cy="117" r="2.5" fill="#fff"/><circle cx="229" cy="117" r="2.5" fill="#fff"/>
+            <path d="M193 138 L207 138 L200 147 Z" fill="#e0788a"/>
+            <path d="M200 147 Q192 160 182 154 M200 147 Q208 160 218 154" fill="none" stroke="#0b0b0f" stroke-width="3" stroke-linecap="round"/>
+            <path d="M150 140 L110 132 M150 148 L108 152 M250 140 L290 132 M250 148 L292 152" stroke="#0b0b0f" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+<script>
+(function () {
+    var hold = document.getElementById("hold"), ring = document.getElementById("ring"), core = document.getElementById("core");
+    var stage = document.getElementById("stage"), LEN = 615.8, NEED = 1800, t0 = 0, raf = 0, finished = false;
+    function frame(now) {
+        var p = Math.min(1, (now - t0) / NEED);
+        ring.style.strokeDashoffset = LEN * (1 - p);
+        if (p >= 1) return win();
+        raf = requestAnimationFrame(frame);
+    }
+    function start(e) {
+        if (finished) return; if (e && e.preventDefault) e.preventDefault();
+        hold.classList.add("on"); core.textContent = "Держи…"; t0 = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+        if (finished) return; cancelAnimationFrame(raf); hold.classList.remove("on");
+        ring.style.transition = "stroke-dashoffset .3s"; ring.style.strokeDashoffset = LEN;
+        setTimeout(function () { ring.style.transition = ""; }, 320); core.textContent = "Зажимай здесь";
+    }
+    function win() {
+        finished = true; hold.classList.remove("on"); hold.classList.add("done"); core.textContent = "Готово!";
+        document.getElementById("title").textContent = "Ура, ты справился!";
+        document.getElementById("hint").textContent = "Тебя кое-кто ждал…";
+        stage.classList.add("show");
+        if (navigator.vibrate) navigator.vibrate(60);
+        setTimeout(function () { document.getElementById("go").classList.add("on"); }, 2200);
+    }
+    hold.addEventListener("pointerdown", start);
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) { hold.addEventListener(n, stop); });
+    hold.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    hold.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) start(e); });
+    hold.addEventListener("keyup", stop);
+})();
+</script>
+</body>
+</html>

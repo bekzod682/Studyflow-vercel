@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Маркет — StudyFlow{% endblock %}
+{% block content %}
+<div class="row between">
+    <div>
+        <h1 class="page-title" style="margin:0">Маркет</h1>
+        <p class="muted" style="margin:4px 0 0">Официальные коллекции NFT. Тираж каждой карточки ограничен.</p>
+    </div>
+    <div class="tabs"><a class="on" href="{{ url_for('market') }}">Маркет</a><a href="{{ url_for('exchange') }}">Биржа</a></div>
+</div>
+
+<div class="pills">
+    <a class="pill{% if f == 'all' %} on{% endif %}" href="{{ url_for('market', f='all') }}">Все <small>{{ counts.all }}</small></a>
+    <a class="pill{% if f == 'stock' %} on{% endif %}" href="{{ url_for('market', f='stock') }}">В наличии <small>{{ counts.stock }}</small></a>
+    <a class="pill{% if f == 'sold' %} on{% endif %}" href="{{ url_for('market', f='sold') }}">Распродано <small>{{ counts.sold }}</small></a>
+</div>
+
+<div class="grid" style="--min:250px">
+{% for c in cards %}
+    <div class="nft r-{{ rarity_cls[c.rarity] }}">
+        <div class="nft-top"><span>{{ c.rarity }}</span><span>{{ c.minted }} / {{ c.supply }}</span></div>
+        {% if c.image %}<img class="nft-img" src="{{ url_for('nft_image', card_id=c.id) }}" alt="">{% else %}<div class="nft-icon">{{ c.icon }}</div>{% endif %}
+        <div class="nft-name">{{ c.name }}</div>
+        <div class="nft-desc">{{ c.descr }}</div>
+        <div class="nft-stats">
+            <div><small>Тираж</small><b>{{ c.supply }}</b></div>
+            <div><small>Осталось</small><b>{{ c.supply - c.minted }}</b></div>
+            <div><small>Владельцы</small><b>{{ owners.get(c.id, 0) }}</b></div>
+            <div><small>Цена</small><b class="price">{{ c.price }}</b></div>
+        </div>
+        {% if mine.get(c.id) %}<div class="nft-own">У вас: {{ mine[c.id] }} шт.</div>{% endif %}
+        <div class="nft-foot">
+        {% if c.minted >= c.supply %}
+            {% if floors.get(c.id) %}
+                <a class="buy-btn" href="{{ url_for('exchange', card=c.id) }}"><span>Биржа</span><span>от {{ floors[c.id] }} c</span></a>
+            {% else %}
+                <div class="buy-btn off"><span>Распродано</span><span>нет лотов</span></div>
+            {% endif %}
+        {% elif not infinite and user.coins < c.price %}
+            <div class="buy-btn off"><span>Не хватает токенов</span><span>{{ c.price }} c</span></div>
+        {% else %}
+            <form method="POST" action="{{ url_for('buy', card_id=c.id) }}">
+                <button type="submit" class="buy-btn"><span>Купить</span><span>{{ c.price }} c</span></button>
+            </form>
+        {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="card">В этом разделе карточек нет.</div>
+{% endfor %}
+</div>
+{% endblock %}

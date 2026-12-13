@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — StudyFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+<div class="box">
+    <a class="logo" href="{{ url_for('welcome') }}"><span class="mark">✺</span><b>STUDY<br>FLOW</b></a>
+    <h2>Регистрация</h2>
+    {% with messages = get_flashed_messages() %}{% for m in messages %}<div class="err">{{ m }}</div>{% endfor %}{% endwith %}
+    <form method="POST" action="{{ url_for('register') }}">
+        <input type="text" name="full_name" placeholder="Имя и фамилия (необязательно)" maxlength="40" autocomplete="name">
+        <select name="grade">
+            <option value="">Класс / курс (необязательно)</option>
+            {% for g in grades %}<option>{{ g }}</option>{% endfor %}
+        </select>
+        <input type="text" name="username" placeholder="Придумайте логин" minlength="3" maxlength="20" autocomplete="username" required>
+        <input type="password" name="password" id="pw1" placeholder="Придумайте пароль" minlength="6" autocomplete="new-password" required>
+        <input type="password" name="password2" id="pw2" placeholder="Повторите пароль" minlength="6" autocomplete="new-password" required>
+        <label class="show"><input type="checkbox" onclick="document.getElementById('pw1').type = document.getElementById('pw2').type = this.checked ? 'text' : 'password'"> Показать пароль</label>
+        <p class="rules">Логин: 3–20 символов. Пароль: не короче 6 символов.</p>
+        <button type="submit">Создать аккаунт</button>
+    </form>
+    <p class="hint">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</div>
+</body>
+</html>

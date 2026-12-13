@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Коллекция — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">🗂 Моя коллекция</h1>
+<p class="muted">Ваши карточки. Любую можно выставить на <a href="{{ url_for('exchange') }}"><b>биржу</b></a>: при продаже вы получите цену за вычетом комиссии {{ fee_percent }}%.</p>
+
+<div class="grid" style="--min:230px">
+{% for it in items %}
+    <div class="nft r-{{ rarity_cls[it.rarity] }}">
+        <div class="nft-top"><span>{{ it.rarity }}</span><span>#{{ it.serial }} из {{ it.supply }}</span></div>
+        {% if it.image %}<img class="nft-img" src="{{ url_for('nft_image', card_id=it.card_id) }}" alt="">{% else %}<div class="nft-icon">{{ it.icon }}</div>{% endif %}
+        <div class="nft-name">{{ it.name }}</div>
+        <div class="nft-meta">Цена в маркете: {{ it.price }}</div>
+        <div class="nft-foot">
+            {% if it.listing_id %}
+                <div class="nft-meta">На бирже за {{ it.listing_price }}</div>
+                <form method="POST" action="{{ url_for('exchange_cancel', listing_id=it.listing_id) }}">
+                    <button type="submit" class="btn btn-light btn-block">Снять с продажи</button>
+                </form>
+            {% else %}
+                <form method="POST" action="{{ url_for('list_card', card_id=it.card_id, serial=it.serial) }}" class="row" style="flex-wrap:nowrap">
+                    <input type="number" name="price" min="1" max="1000000" placeholder="Цена" required style="min-width:0">
+                    <button type="submit" class="btn btn-light btn-sm">Продать</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="card">У вас пока нет карточек. Загляните в <a href="{{ url_for('market') }}">Маркет</a>: токены можно заработать в мини-тестах.</div>
+{% endfor %}
+</div>
+{% endblock %}

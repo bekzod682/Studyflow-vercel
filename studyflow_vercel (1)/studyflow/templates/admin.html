@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Админ — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">🛠 Панель администратора</h1>
+
+<div class="stats-grid">
+    <div class="card stat-card"><div class="stat-num">{{ stats.users }}</div><div class="muted small">Пользователей</div></div>
+    <div class="card stat-card"><div class="stat-num">{{ stats.lessons }}</div><div class="muted small">Зачтено уроков</div></div>
+    <div class="card stat-card"><div class="stat-num">{{ stats.messages }}</div><div class="muted small">Сообщений</div></div>
+    <div class="card stat-card"><div class="stat-num">{{ stats.trades }}</div><div class="muted small">Сделок NFT</div></div>
+    <div class="card stat-card"><div class="stat-num">{{ stats.news }}</div><div class="muted small">Новостей</div></div>
+</div>
+
+<div class="row" style="margin-bottom:20px">
+    <a href="{{ url_for('admin_nft') }}" class="btn">💎 Управление NFT-карточками</a>
+    <a href="{{ url_for('news') }}" class="btn btn-ghost">📢 Новости</a>
+</div>
+
+<div class="card">
+    <h3>🎁 Выдать токены пользователю</h3>
+    <form method="POST" action="{{ url_for('admin_grant') }}" class="row">
+        <input type="text" name="username" placeholder="Логин" maxlength="20" required style="max-width:220px">
+        <input type="number" name="amount" placeholder="Сколько токенов (можно со знаком −)" required style="max-width:280px">
+        <button type="submit" class="btn">Выдать</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Пользователи</h3>
+    <p class="muted small">У администраторов токены бесконечные (∞): при покупках у них ничего не списывается.</p>
+    {% if is_owner %}<p class="muted small">Вы владелец: только вы можете назначать и снимать администраторов.</p>{% endif %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>ID</th><th>Логин</th><th>Уроков</th><th>XP</th><th>Токены</th><th>Начислить XP / токены</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>
+                        <b>{{ u.username }}</b>
+                        {% if u.username == owner_name %}<span class="badge gold">владелец</span>
+                        {% elif u.is_admin %}<span class="badge blue">админ</span>{% endif %}
+                        {% if u.id == user.id %}<span class="muted small">(вы)</span>{% endif %}
+                    </td>
+                    <td>{{ u.lessons }}</td>
+                    <td>⭐ {{ u.xp }}</td>
+                    <td><i class="coin"></i> {% if u.is_admin %}∞{% else %}{{ u.coins }}{% endif %}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_reward', uid=u.id) }}" class="inline-form">
+                            <input type="number" name="xp" placeholder="XP" value="0">
+                            <input type="number" name="coins" placeholder="токены" value="0">
+                            <button type="submit" class="btn btn-sm">OK</button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if u.id != user.id %}
+                            {% if is_owner %}
+                            <form method="POST" action="{{ url_for('admin_toggle', uid=u.id) }}" class="inline-form">
+                                <button type="submit" class="btn btn-sm btn-muted">{% if u.is_admin %}Снять админа{% else %}Сделать админом{% endif %}</button>
+                            </form>
+                            {% endif %}
+                            {% if u.username != owner_name and (is_owner or not u.is_admin) %}
+                            <form method="POST" action="{{ url_for('admin_delete', uid=u.id) }}" class="inline-form"
+                                  onsubmit="return confirm('Удалить пользователя вместе со всеми его данными?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Чат — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">💬 Сообщения</h1>
+<div class="chat-layout">
+    <div class="card">
+        <form method="POST" action="{{ url_for('new_chat') }}" class="row" style="flex-wrap:nowrap; margin-bottom:12px">
+            <input type="text" name="username" placeholder="Логин для нового чата" maxlength="20" required style="min-width:0">
+            <button type="submit" class="btn btn-sm">+</button>
+        </form>
+        {% for f in partners %}
+            <a href="{{ url_for('messages', friend_id=f.id) }}" class="friend-link{% if active_friend and active_friend.id == f.id %} active{% endif %}">
+                <span>{{ f.avatar }} {{ f.username }}</span>
+                {% if f.unread %}<span class="dot">{{ f.unread }}</span>{% endif %}
+            </a>
+        {% else %}
+            <p class="muted small">Диалогов пока нет. Введите логин выше или откройте профиль пользователя в «Рейтинге».</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        {% if active_friend %}
+            <div class="row between">
+                <h3 style="margin:0">{{ active_friend.avatar }} {{ active_friend.username }}</h3>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('profile', username=active_friend.username) }}">Профиль</a>
+            </div>
+            <div class="chat-box" id="chat-box" style="margin-top:12px">
+                {% for m in chat %}
+                    <div class="msg {% if m.sender_id == user.id %}mine{% else %}theirs{% endif %}">
+                        {{ m.body }}
+                        <span class="msg-time">{{ m.created[11:16] }}</span>
+                    </div>
+                {% else %}
+                    <p class="muted small">Сообщений пока нет. Напишите первым!</p>
+                {% endfor %}
+            </div>
+            <form method="POST" action="{{ url_for('messages', friend_id=active_friend.id) }}" class="chat-form">
+                <input type="text" name="body" placeholder="Напишите сообщение..." maxlength="1000" autocomplete="off" required autofocus>
+                <button type="submit" class="btn">Отправить</button>
+            </form>
+            <script>
+                var box = document.getElementById("chat-box");
+                box.scrollTop = box.scrollHeight;
+            </script>
+        {% else %}
+            <p class="muted">Выберите диалог слева или начните новый по логину. Писать можно любому пользователю.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

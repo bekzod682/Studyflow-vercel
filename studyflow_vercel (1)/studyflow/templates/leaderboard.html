@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Рейтинг — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">🏆 Таблица лидеров</h1>
+<div class="row" style="margin-bottom:14px">
+    {% for key, label in boards.items() %}
+        <a href="{{ url_for('leaderboard', by=key) }}" class="btn btn-sm{% if key != by %} btn-ghost{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th style="width:60px">#</th><th>Игрок</th><th style="text-align:right">{{ boards[by] }}</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+                <tr class="{% if r.id == user.id %}me-row{% endif %}">
+                    <td>{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}</td>
+                    <td>
+                        <a href="{{ url_for('profile', username=r.username) }}" class="player">
+                            <span class="avatar sm">{{ r.avatar }}</span> <b>{{ r.username }}</b>
+                        </a>
+                        {% if r.username == owner_name %}<span class="badge gold">владелец</span>{% elif r.is_admin %}<span class="badge blue">админ</span>{% endif %}
+                    </td>
+                    <td style="text-align:right"><b>{{ r.score }}</b></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">Пока никого нет.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% if by == 'tokens' %}<p class="muted small">У администраторов токены бесконечные, поэтому они не участвуют в этом рейтинге.</p>{% endif %}
+{% endblock %}

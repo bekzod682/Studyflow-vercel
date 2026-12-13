@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Курсы — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">📚 Курсы</h1>
+<p class="muted">Читайте урок, пишите слова и проходите мини-тест: за каждый верный ответ вы получаете токены <i class="coin"></i> и опыт ⭐.</p>
+
+<div class="grid" style="--min:290px">
+{% for sid, subject in curriculum.items() %}
+    {% set n_done = done.get(sid, 0) %}
+    {% set n_total = total[sid] %}
+    <div class="card hover stack">
+        <div>
+            <div class="card-title">{{ subject.title }}</div>
+            <div class="muted small">{{ subject.desc }}</div>
+        </div>
+        <div>
+            <div class="row between muted small">
+                <span>Пройдено: {{ n_done }} из {{ n_total }}</span>
+                <span>{{ (n_done * 100 // n_total) if n_total else 0 }}%</span>
+            </div>
+            <progress class="bar" value="{{ n_done }}" max="{{ n_total }}"></progress>
+        </div>
+        <div class="muted small">Уровней: {{ subject.levels|length }}</div>
+        <a href="{{ url_for('levels', subject_id=sid) }}" class="btn btn-block">
+            {% if n_done == 0 %}Начать →{% elif n_done >= n_total %}Повторить ✔{% else %}Продолжить →{% endif %}
+        </a>
+    </div>
+{% else %}
+    <div class="card">Курсы пока не добавлены.</div>
+{% endfor %}
+</div>
+{% endblock %}

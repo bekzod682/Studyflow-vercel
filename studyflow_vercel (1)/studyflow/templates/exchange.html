@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Биржа — StudyFlow{% endblock %}
+{% block content %}
+<div class="row between">
+    <div>
+        <h1 class="page-title" style="margin:0">Биржа</h1>
+        <p class="muted" style="margin:4px 0 0">Покупай и продавай NFT другим ученикам. Комиссия продавца: {{ fee_percent }}%.</p>
+    </div>
+    <div class="tabs"><a href="{{ url_for('market') }}">Маркет</a><a class="on" href="{{ url_for('exchange') }}">Биржа</a></div>
+</div>
+
+<form method="GET" action="{{ url_for('exchange') }}" class="row" style="margin:16px 0">
+    <select name="card" style="max-width:260px">
+        <option value="">Все карточки</option>
+        {% for c in cards %}<option value="{{ c.id }}"{% if c.id == card %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="sort" style="max-width:220px">
+        <option value="new"{% if sort == 'new' %} selected{% endif %}>Сначала новые</option>
+        <option value="cheap"{% if sort == 'cheap' %} selected{% endif %}>Сначала дешёвые</option>
+        <option value="expensive"{% if sort == 'expensive' %} selected{% endif %}>Сначала дорогие</option>
+    </select>
+    <button type="submit" class="btn">Показать</button>
+    <a class="btn btn-ghost" href="{{ url_for('collection') }}">Выставить свою карточку</a>
+</form>
+
+<div class="grid" style="--min:250px">
+{% for l in lots %}
+    <div class="nft r-{{ rarity_cls[l.rarity] }}">
+        <div class="nft-top"><span>{{ l.rarity }}</span><span>на бирже</span></div>
+        {% if l.image %}<img class="nft-img" src="{{ url_for('nft_image', card_id=l.card_id) }}" alt="">{% else %}<div class="nft-icon">{{ l.icon }}</div>{% endif %}
+        <div class="nft-name">{{ l.name }}</div>
+        <div class="nft-meta">Продавец: {{ l.seller }}</div>
+        <div class="nft-stats" style="grid-template-columns:repeat(3,1fr)">
+            <div><small>Тираж</small><b>{{ l.supply }}</b></div>
+            <div><small>Копия</small><b>№{{ l.serial }}</b></div>
+            <div><small>Цена</small><b class="price">{{ l.price }}</b></div>
+        </div>
+        <div class="nft-foot">
+        {% if l.seller_id == user.id %}
+            <form method="POST" action="{{ url_for('exchange_cancel', listing_id=l.id) }}"><button type="submit" class="buy-btn off" style="cursor:pointer"><span>Снять с продажи</span><span>{{ l.price }} c</span></button></form>
+        {% elif not infinite and user.coins < l.price %}
+            <div class="buy-btn off"><span>Не хватает токенов</span><span>{{ l.price }} c</span></div>
+        {% else %}
+            <form method="POST" action="{{ url_for('exchange_buy', listing_id=l.id) }}"><button type="submit" class="buy-btn"><span>Купить</span><span>{{ l.price }} c</span></button></form>
+        {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="card">Лотов пока нет. Выставьте свою карточку в «Коллекции» или загляните в <a href="{{ url_for('market') }}"><b>Маркет</b></a>.</div>
+{% endfor %}
+</div>
+
+<h2 style="margin-top:28px">Последние сделки</h2>
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Карточка</th><th>Номер</th><th>Цена</th><th>Продавец</th><th>Покупатель</th><th>Дата</th></tr></thead>
+            <tbody>
+            {% for t in trades %}
+                <tr><td>{{ t.icon }} {{ t.name }}</td><td>#{{ t.serial }}</td><td>{{ t.price }} <i class="coin"></i></td><td>{{ t.seller }}</td><td>{{ t.buyer }}</td><td>{{ t.created[:16] }}</td></tr>
+            {% else %}
+                <tr><td colspan="6" class="muted">Сделок пока не было.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Фоны — StudyFlow{% endblock %}
+{% block content %}
+<h1 class="page-title">🎨 Выберите фон платформы</h1>
+<p class="muted">Чёрные, тёмные, анимированные и светлые темы, в том числе обычный белый фон.</p>
+<div class="card row">
+    <b>Стиль интерфейса:</b>
+    {% for key, label in {'studyflow': 'StudyFlow', 'inno': 'Inno'}.items() %}
+    <form method="POST" action="{{ url_for('set_style', key=key) }}" style="margin:0">
+        <input type="hidden" name="next" value="backgrounds">
+        <button type="submit" class="btn btn-sm{% if key != user.style %} btn-ghost{% endif %}">{% if key == user.style %}✔ {% endif %}{{ label }}</button>
+    </form>
+    {% endfor %}
+</div>
+
+<div class="grid" style="--min:220px">
+    {% for tid, t in themes.items() %}
+    <div class="card theme-card center{% if current_theme == tid %} is-active{% endif %}">
+        <div class="theme-preview" data-bg="{{ t.css }}"></div>
+        <h3>{{ t.name }}</h3>
+        <div class="row" style="justify-content:center; margin-bottom:10px">
+            {% if t.light %}<span class="badge gold">светлая</span>{% endif %}
+            {% if t.anim %}<span class="badge blue">анимация</span>{% endif %}
+        </div>
+        {% if current_theme == tid %}
+            <span class="good"><b>✔ Активен</b></span>
+        {% else %}
+            <form method="POST" action="{{ url_for('set_background', theme_key=tid) }}" style="margin:0">
+                <button type="submit" class="btn btn-block">Применить</button>
+            </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    document.querySelectorAll('.theme-preview').forEach(function (el) {
+        el.style.background = el.dataset.bg;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Урок {{ lesson.num }} — StudyFlow{% endblock %}
+{% block content %}
+<div class="no-print">
+    <a href="{{ url_for('lessons', subject_id=subject_id, level_id=level_id) }}" class="back">← Все уроки · {{ level.name }}</a>
+    <h1 class="page-title">Урок {{ lesson.num }}. {{ lesson.title }}</h1>
+    <div class="card">
+        <span class="badge blue">{{ lesson.label or kind_label.get(lesson.kind, 'Урок') }}</span>
+        <p style="margin-top:10px">{{ lesson.text }}</p>
+    </div>
+
+    {% if lesson.words %}
+    <div class="card">
+        <h3>Слова и фразы урока</h3>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr>
+                    {% if level.lang == 'cn' %}<th>Иероглифы</th><th>Пиньинь</th>{% elif level.lang == 'en' %}<th>Слово</th><th>Транскрипция</th>{% else %}<th>Слово</th>{% endif %}
+                    <th>Перевод</th></tr></thead>
+                <tbody>
+                {% for w in lesson.words %}
+                    <tr><td class="hz{% if level.lang != 'cn' %} en{% endif %}">{{ w.h }}</td>{% if level.lang in ('cn', 'en') %}<td class="py">{{ w.p }}</td>{% endif %}<td>{{ w.r }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if lesson.focus %}
+<div class="card">
+    <div class="row between no-print">
+        <h3>✍ Письмо</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Распечатать лист</button>
+    </div>
+    <p class="muted no-print">Шаг 1: запишите каждое слово несколько раз в клетки. Шаг 2: заполните всю страницу одним иероглифом «{{ lesson.focus }}».</p>
+
+    <h4>1. Запишите эти слова</h4>
+    {% for w in lesson.words if w.h|length <= 6 %}
+    <div class="write-row">
+        <div class="write-label"><span class="hz">{{ w.h }}</span> <span class="muted small">{{ w.p }}</span></div>
+        <div class="cells">
+            {% for ch in w.h %}<span class="cell ghost">{{ ch }}</span>{% endfor %}
+            {% for i in range(10 - w.h|length) %}<span class="cell"></span>{% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <h4 style="margin-top:18px">2. Запишите всю страницу одним иероглифом «{{ lesson.focus }}»</h4>
+    <div class="page-grid">
+        {% for i in range(48) %}<span class="cell{% if i == 0 %} ghost{% endif %}">{% if i == 0 %}{{ lesson.focus }}{% endif %}</span>{% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card no-print stack">
+    <h3>📝 Мини-тест по уроку</h3>
+    <p class="muted" style="margin:0">
+        Вопросов: {{ qsize }}. Для зачёта нужно {{ pass_mark }} верных. Награда: до {{ max_coins }} <i class="coin"></i>
+        ({{ coins_per }} за каждый верный ответ). Токены даются только за улучшение вашего лучшего результата.
+        {% if best %}<br>Ваш лучший результат: <b>{{ best.best }}/{{ best.total }}</b>.{% endif %}
+    </p>
+    <a href="{{ url_for('lesson_test', subject_id=subject_id, level_id=level_id, num=lesson.num) }}" class="btn">Пройти мини-тест →</a>
+</div>
+
+<div class="row between no-print">
+    {% if prev_num %}<a class="btn btn-ghost btn-sm" href="{{ url_for('lesson', subject_id=subject_id, level_id=level_id, num=prev_num) }}">← Урок {{ prev_num }}</a>{% else %}<span></span>{% endif %}
+    {% if next_num %}<a class="btn btn-ghost btn-sm" href="{{ url_for('lesson', subject_id=subject_id, level_id=level_id, num=next_num) }}">Урок {{ next_num }} →</a>{% endif %}
+</div>
+{% endblock %}

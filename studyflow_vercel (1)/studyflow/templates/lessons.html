@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ level.name }} — StudyFlow{% endblock %}
+{% block content %}
+<a href="{{ url_for('levels', subject_id=subject_id) }}" class="back">← К уровням</a>
+<h1 class="page-title">{{ subject.title }} · {{ level.name }}</h1>
+
+<div class="card stack">
+    <div class="row between muted small">
+        <span>Пройдено уроков: {{ done|length }} из {{ lessons|length }} · зачёт: {{ (pass_ratio * 100)|int }}% верных ответов в тесте</span>
+        <a href="{{ video }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">▶ Видеоуроки</a>
+    </div>
+    <progress class="bar" value="{{ done|length }}" max="{{ lessons|length }}"></progress>
+</div>
+
+<div class="tiles">
+{% for l in lessons %}
+    {% set b = best.get(l.num) %}
+    <a class="tile{% if l.num in done %} passed{% elif b %} tried{% endif %}{% if l.kind in ('review', 'final') %} review{% endif %}"
+       href="{{ url_for('lesson_play', subject_id=subject_id, level_id=level_id, num=l.num) }}">
+        <span class="tile-num">{{ l.num }}</span>
+        <span class="tile-title">{{ l.title }}</span>
+        <span class="tile-state">
+            {% if l.num in done %}✔ зачтено{% if b %} · {{ b[0] }}/{{ b[1] }}{% endif %}
+            {% elif b %}лучший: {{ b[0] }}/{{ b[1] }}
+            {% else %}{{ l.label or kind_label.get(l.kind, 'Урок') }}{% endif %}
+        </span>
+    </a>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Мини-тест — StudyFlow{% endblock %}
+{% block content %}
+<a href="{{ url_for('lesson', subject_id=subject_id, level_id=level_id, num=lesson.num) }}" class="back">← К уроку {{ lesson.num }}</a>
+<h1 class="page-title">📝 Мини-тест: {{ lesson.title }}</h1>
+
+{% if mode == 'form' %}
+<p class="muted">
+    Вопросов: {{ questions|length }}. Для зачёта нужно {{ pass_mark }} верных. За каждый верный ответ: +{{ coins_per }} <i class="coin"></i> и +{{ xp_per }} ⭐
+    (награда выдаётся только за улучшение лучшего результата).
+</p>
+<form method="POST" action="{{ url_for('lesson_test', subject_id=subject_id, level_id=level_id, num=lesson.num) }}">
+    {% for q in questions %}
+    {% set i = loop.index0 %}
+    <div class="card">
+        <div class="q-title">{{ loop.index }}. {{ q.q }}</div>
+        <input type="hidden" name="t{{ i }}" value="{{ q.q }}">
+        <div class="opts">
+            {% for opt in q.options %}
+            <label class="opt">
+                <input type="radio" name="q{{ i }}" value="{{ loop.index0 }}" required>
+                <span>{{ opt }}</span>
+            </label>
+            <input type="hidden" name="o{{ i }}" value="{{ opt }}">
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-block">Проверить ответы</button>
+</form>
+
+{% else %}
+<div class="card center stack">
+    <div class="score {% if passed %}good{% else %}bad{% endif %}">{{ score }} / {{ total }}</div>
+    <div>
+        {% if passed %}✅ <b>Урок зачтён!</b>{% else %}❌ Пока не зачтено: нужно {{ pass_mark }} верных ответов.{% endif %}
+    </div>
+    {% if gained_coins %}
+        <div class="chip" style="align-self:center">+{{ gained_coins }} <i class="coin"></i> &nbsp; +{{ gained_xp }} ⭐</div>
+    {% else %}
+        <div class="muted small">Токены даются только за улучшение лучшего результата.</div>
+    {% endif %}
+    <div class="row" style="justify-content:center">
+        <a class="btn btn-ghost" href="{{ url_for('lesson_test', subject_id=subject_id, level_id=level_id, num=lesson.num) }}">Пересдать</a>
+        {% if next_num %}<a class="btn" href="{{ url_for('lesson', subject_id=subject_id, level_id=level_id, num=next_num) }}">Следующий урок →</a>{% endif %}
+        <a class="btn btn-ghost" href="{{ url_for('lessons', subject_id=subject_id, level_id=level_id) }}">Список уроков</a>
+    </div>
+</div>
+
+<h3>Разбор ответов</h3>
+{% for r in review %}
+<div class="card">
+    <div class="q-title">{{ loop.index }}. {{ r.q }} {% if r.ok %}<span class="good">✔</span>{% else %}<span class="bad">✘</span>{% endif %}</div>
+    <div class="opts">
+        {% for opt in r.options %}
+            <div class="opt{% if loop.index0 == r.correct %} right{% elif loop.index0 == r.chosen %} wrong{% endif %}">{{ opt }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}
